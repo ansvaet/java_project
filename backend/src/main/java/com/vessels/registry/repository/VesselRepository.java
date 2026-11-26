@@ -9,4 +9,8 @@ public interface VesselRepository extends JpaRepository<Vessel, Long> {
 
     @EntityGraph(attributePaths = "type")
     List<Vessel> findAllByOrderByNameAsc();
+
+    boolean existsByImo(String imo);
+
+    boolean existsByMmsi(String mmsi);
 }
