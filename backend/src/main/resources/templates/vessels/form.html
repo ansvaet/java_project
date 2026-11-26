@@ -32,6 +32,31 @@
         </div>
 
         <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label for="ownerId" class="form-label">Владелец</label>
+                <select th:field="*{ownerId}" class="form-select" th:errorclass="is-invalid">
+                    <option value="">— не указан —</option>
+                    <option th:each="c : ${companies}" th:value="${c.id}" th:text="${c.name}">Компания</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{ownerId}"></div>
+                <div class="form-text" th:if="${companies.empty}">
+                    Компаний нет — <a th:href="@{/companies/new}">добавить</a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label for="homePortId" class="form-label">Порт приписки</label>
+                <select th:field="*{homePortId}" class="form-select" th:errorclass="is-invalid">
+                    <option value="">— не указан —</option>
+                    <option th:each="p : ${ports}" th:value="${p.id}" th:text="${p.name}">Порт</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{homePortId}"></div>
+                <div class="form-text" th:if="${ports.empty}">
+                    Портов нет — <a th:href="@{/ports/new}">добавить</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
             <div class="col-md-4">
                 <label for="imo" class="form-label">IMO</label>
                 <input th:field="*{imo}" class="form-control" th:errorclass="is-invalid" placeholder="9074729">

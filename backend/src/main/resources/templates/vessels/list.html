@@ -22,6 +22,8 @@
             <th>Тип</th>
             <th>Флаг</th>
             <th>Год постройки</th>
+            <th>Владелец</th>
+            <th>Порт приписки</th>
             <th>Статус</th>
             <th></th>
         </tr>
@@ -33,6 +35,8 @@
             <td th:text="${v.type.name}">Танкер</td>
             <td th:text="${v.flag} ?: '—'">RU</td>
             <td th:text="${v.buildYear} ?: '—'">2010</td>
+            <td th:text="${v.owner?.name} ?: '—'">Балтийское пароходство</td>
+            <td th:text="${v.homePort?.name} ?: '—'">Санкт-Петербург</td>
             <td th:text="${v.status.displayName}">В эксплуатации</td>
             <td class="text-end text-nowrap">
                 <a th:href="@{/vessels/{id}/edit(id=${v.id})}" class="btn btn-sm btn-outline-primary">Изменить</a>

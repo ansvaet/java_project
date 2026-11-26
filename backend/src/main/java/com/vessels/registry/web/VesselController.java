@@ -2,6 +2,8 @@ package com.vessels.registry.web;
 
 import com.vessels.registry.domain.Vessel;
 import com.vessels.registry.domain.VesselStatus;
+import com.vessels.registry.service.CompanyService;
+import com.vessels.registry.service.PortService;
 import com.vessels.registry.service.RuleViolationException;
 import com.vessels.registry.service.VesselForm;
 import com.vessels.registry.service.VesselService;
@@ -19,9 +21,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class VesselController {
 
     private final VesselService vessels;
+    private final CompanyService companies;
+    private final PortService ports;
 
-    public VesselController(VesselService vessels) {
+    public VesselController(VesselService vessels, CompanyService companies, PortService ports) {
         this.vessels = vessels;
+        this.companies = companies;
+        this.ports = ports;
     }
 
     @GetMapping("/")
@@ -97,6 +103,8 @@ public class VesselController {
         model.addAttribute("vesselId", vesselId);
         model.addAttribute("types", vessels.findAllTypes());
         model.addAttribute("statuses", VesselStatus.values());
+        model.addAttribute("companies", companies.findAll());
+        model.addAttribute("ports", ports.findAll());
         return "vessels/form";
     }
 }

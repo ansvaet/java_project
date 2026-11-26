@@ -54,6 +54,10 @@ public class VesselForm {
     @NotNull(message = "Выберите тип")
     private Long typeId;
 
+    private Long ownerId;
+
+    private Long homePortId;
+
     public static VesselForm from(Vessel vessel) {
         VesselForm form = new VesselForm();
         form.name = vessel.getName();
@@ -67,6 +71,8 @@ public class VesselForm {
         form.grossTonnage = vessel.getGrossTonnage();
         form.status = vessel.getStatus();
         form.typeId = vessel.getType().getId();
+        form.ownerId = vessel.getOwner() == null ? null : vessel.getOwner().getId();
+        form.homePortId = vessel.getHomePort() == null ? null : vessel.getHomePort().getId();
         return form;
     }
 
@@ -102,4 +108,10 @@ public class VesselForm {
 
     public Long getTypeId() { return typeId; }
     public void setTypeId(Long typeId) { this.typeId = typeId; }
+
+    public Long getOwnerId() { return ownerId; }
+    public void setOwnerId(Long ownerId) { this.ownerId = ownerId; }
+
+    public Long getHomePortId() { return homePortId; }
+    public void setHomePortId(Long homePortId) { this.homePortId = homePortId; }
 }

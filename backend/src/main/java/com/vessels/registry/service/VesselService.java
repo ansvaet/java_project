@@ -3,6 +3,10 @@ package com.vessels.registry.service;
 import com.vessels.registry.domain.Vessel;
 import com.vessels.registry.domain.VesselStatus;
 import com.vessels.registry.domain.VesselType;
+import com.vessels.registry.domain.Company;
+import com.vessels.registry.domain.Port;
+import com.vessels.registry.repository.CompanyRepository;
+import com.vessels.registry.repository.PortRepository;
 import com.vessels.registry.repository.VesselRepository;
 import com.vessels.registry.repository.VesselTypeRepository;
 import java.time.Year;
@@ -16,10 +20,15 @@ public class VesselService {
 
     private final VesselRepository vessels;
     private final VesselTypeRepository types;
+    private final CompanyRepository companies;
+    private final PortRepository ports;
 
-    public VesselService(VesselRepository vessels, VesselTypeRepository types) {
+    public VesselService(VesselRepository vessels, VesselTypeRepository types,
+                         CompanyRepository companies, PortRepository ports) {
         this.vessels = vessels;
         this.types = types;
+        this.companies = companies;
+        this.ports = ports;
     }
 
     public List<Vessel> findAll() {
@@ -107,5 +116,23 @@ public class VesselService {
         vessel.setBeamM(form.getBeamM());
         vessel.setGrossTonnage(form.getGrossTonnage());
         vessel.setStatus(form.getStatus());
+        vessel.setOwner(findOwner(form.getOwnerId()));
+        vessel.setHomePort(findHomePort(form.getHomePortId()));
+    }
+
+    private Company findOwner(Long ownerId) {
+        if (ownerId == null) {
+            return null;
+        }
+        return companies.findById(ownerId)
+                .orElseThrow(() -> new RuleViolationException("ownerId", "Компания не найдена, обновите страницу"));
+    }
+
+    private Port findHomePort(Long portId) {
+        if (portId == null) {
+            return null;
+        }
+        return ports.findById(portId)
+                .orElseThrow(() -> new RuleViolationException("homePortId", "Порт не найден, обновите страницу"));
     }
 }

@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface VesselRepository extends JpaRepository<Vessel, Long> {
 
-    @EntityGraph(attributePaths = "type")
+    @EntityGraph(attributePaths = {"type", "owner", "homePort"})
     List<Vessel> findAllByOrderByNameAsc();
 
     boolean existsByImo(String imo);

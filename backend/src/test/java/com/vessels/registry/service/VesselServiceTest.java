@@ -9,6 +9,8 @@ import static org.mockito.ArgumentMatchers.any;
 
 import com.vessels.registry.domain.Vessel;
 import com.vessels.registry.domain.VesselStatus;
+import com.vessels.registry.repository.CompanyRepository;
+import com.vessels.registry.repository.PortRepository;
 import com.vessels.registry.repository.VesselRepository;
 import com.vessels.registry.repository.VesselTypeRepository;
 import java.math.BigDecimal;
@@ -28,6 +30,12 @@ class VesselServiceTest {
 
     @Mock
     VesselTypeRepository types;
+
+    @Mock
+    CompanyRepository companies;
+
+    @Mock
+    PortRepository ports;
 
     @InjectMocks
     VesselService service;
