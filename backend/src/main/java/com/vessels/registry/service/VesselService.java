@@ -1,9 +1,11 @@
 package com.vessels.registry.service;
 
 import com.vessels.registry.domain.Vessel;
+import com.vessels.registry.domain.VesselStatus;
 import com.vessels.registry.domain.VesselType;
 import com.vessels.registry.repository.VesselRepository;
 import com.vessels.registry.repository.VesselTypeRepository;
+import java.time.Year;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +36,7 @@ public class VesselService {
 
     @Transactional
     public Vessel create(VesselForm form) {
+        checkRules(form);
         checkUnique(form, null);
         Vessel vessel = new Vessel(form.getName(), findType(form.getTypeId()));
         apply(form, vessel);
@@ -43,6 +46,10 @@ public class VesselService {
     @Transactional
     public Vessel update(Long id, VesselForm form) {
         Vessel vessel = getVessel(id);
+        if (vessel.getStatus() == VesselStatus.SCRAPPED && form.getStatus() != VesselStatus.SCRAPPED) {
+            throw new RuleViolationException("status", "Списанное судно нельзя вернуть в другой статус");
+        }
+        checkRules(form);
         checkUnique(form, id);
         apply(form, vessel);
         return vessel;
@@ -63,18 +70,28 @@ public class VesselService {
                 .orElseThrow(() -> new IllegalArgumentException("Нет типа судна с id " + typeId));
     }
 
+    private void checkRules(VesselForm form) {
+        if (form.getBuildYear() != null && form.getBuildYear() > Year.now().getValue()) {
+            throw new RuleViolationException("buildYear", "Год постройки не может быть в будущем");
+        }
+        if (form.getLengthM() != null && form.getBeamM() != null
+                && form.getBeamM().compareTo(form.getLengthM()) >= 0) {
+            throw new RuleViolationException("beamM", "Ширина должна быть меньше длины");
+        }
+    }
+
     private void checkUnique(VesselForm form, Long id) {
         String imo = form.getImo();
         String mmsi = form.getMmsi();
         boolean imoTaken = imo != null
                 && (id == null ? vessels.existsByImo(imo) : vessels.existsByImoAndIdNot(imo, id));
         if (imoTaken) {
-            throw new DuplicateFieldException("imo", "Судно с таким IMO уже есть");
+            throw new RuleViolationException("imo", "Судно с таким IMO уже есть");
         }
         boolean mmsiTaken = mmsi != null
                 && (id == null ? vessels.existsByMmsi(mmsi) : vessels.existsByMmsiAndIdNot(mmsi, id));
         if (mmsiTaken) {
-            throw new DuplicateFieldException("mmsi", "Судно с таким MMSI уже есть");
+            throw new RuleViolationException("mmsi", "Судно с таким MMSI уже есть");
         }
     }
 

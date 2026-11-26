@@ -1,10 +1,10 @@
 package com.vessels.registry.service;
 
-public class DuplicateFieldException extends RuntimeException {
+public class RuleViolationException extends RuntimeException {
 
     private final String field;
 
-    public DuplicateFieldException(String field, String message) {
+    public RuleViolationException(String field, String message) {
         super(message);
         this.field = field;
     }

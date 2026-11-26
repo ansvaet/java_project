@@ -2,7 +2,7 @@ package com.vessels.registry.web;
 
 import com.vessels.registry.domain.Vessel;
 import com.vessels.registry.domain.VesselStatus;
-import com.vessels.registry.service.DuplicateFieldException;
+import com.vessels.registry.service.RuleViolationException;
 import com.vessels.registry.service.VesselForm;
 import com.vessels.registry.service.VesselService;
 import jakarta.validation.Valid;
@@ -60,8 +60,8 @@ public class VesselController {
         Vessel saved;
         try {
             saved = vessels.create(form);
-        } catch (DuplicateFieldException e) {
-            errors.rejectValue(e.getField(), "duplicate", e.getMessage());
+        } catch (RuleViolationException e) {
+            errors.rejectValue(e.getField(), "rule", e.getMessage());
             return showForm(model, null);
         }
         redirect.addFlashAttribute("message", "Судно «" + saved.getName() + "» добавлено");
@@ -86,8 +86,8 @@ public class VesselController {
         Vessel saved;
         try {
             saved = vessels.update(id, form);
-        } catch (DuplicateFieldException e) {
-            errors.rejectValue(e.getField(), "duplicate", e.getMessage());
+        } catch (RuleViolationException e) {
+            errors.rejectValue(e.getField(), "rule", e.getMessage());
             return showForm(model, id);
         }
         redirect.addFlashAttribute("message", "Судно «" + saved.getName() + "» сохранено");

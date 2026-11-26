@@ -2,6 +2,7 @@ package com.vessels.registry.service;
 
 import com.vessels.registry.domain.Vessel;
 import com.vessels.registry.domain.VesselStatus;
+import com.vessels.registry.validation.ValidImo;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
@@ -20,6 +21,7 @@ public class VesselForm {
     private String name;
 
     @Pattern(regexp = "\\d{7}", message = "IMO — ровно 7 цифр")
+    @ValidImo
     private String imo;
 
     @Pattern(regexp = "\\d{9}", message = "MMSI — ровно 9 цифр")
