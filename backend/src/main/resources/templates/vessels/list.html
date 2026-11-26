@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments :: head('Суда')}"></head>
 <body class="bg-body-tertiary">
 <nav th:replace="~{fragments :: navbar('vessels')}"></nav>
 <main class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">Суда</h1>
-        <a th:href="@{/vessels/new}" class="btn btn-primary">Добавить судно</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/vessels/new}" class="btn btn-primary">Добавить судно</a>
     </div>
 
     <th:block th:replace="~{fragments :: alerts}"></th:block>
@@ -25,7 +25,7 @@
             <th>Владелец</th>
             <th>Порт приписки</th>
             <th>Статус</th>
-            <th></th>
+            <th sec:authorize="hasRole('ADMIN')"></th>
         </tr>
         </thead>
         <tbody>
@@ -38,7 +38,7 @@
             <td th:text="${v.owner?.name} ?: '—'">Балтийское пароходство</td>
             <td th:text="${v.homePort?.name} ?: '—'">Санкт-Петербург</td>
             <td th:text="${v.status.displayName}">В эксплуатации</td>
-            <td class="text-end text-nowrap">
+            <td sec:authorize="hasRole('ADMIN')" class="text-end text-nowrap">
                 <a th:href="@{/vessels/{id}/edit(id=${v.id})}" class="btn btn-sm btn-outline-primary">Изменить</a>
                 <form th:action="@{/vessels/{id}/delete(id=${v.id})}" method="post" class="d-inline"
                       onsubmit="return confirm('Удалить судно?')">
