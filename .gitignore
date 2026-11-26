@@ -42,3 +42,5 @@ runs/
 *.onnx
 *.ckpt
 *.zip
+# The final classifier is small (~3 MB) and is kept so the ML service runs without retraining.
+!ml/models/ship_cls.pt
