@@ -14,6 +14,7 @@ import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -45,7 +46,7 @@ public class VesselController {
     @GetMapping("/vessels/new")
     public String newForm(Model model) {
         model.addAttribute("form", new VesselForm());
-        return showForm(model);
+        return showForm(model, null);
     }
 
     @PostMapping("/vessels/new")
@@ -54,20 +55,54 @@ public class VesselController {
                          Model model,
                          RedirectAttributes redirect) {
         if (errors.hasErrors()) {
-            return showForm(model);
+            return showForm(model, null);
         }
         Vessel saved;
         try {
             saved = vessels.create(form);
         } catch (DuplicateFieldException e) {
             errors.rejectValue(e.getField(), "duplicate", e.getMessage());
-            return showForm(model);
+            return showForm(model, null);
         }
         redirect.addFlashAttribute("message", "Судно «" + saved.getName() + "» добавлено");
         return "redirect:/vessels";
     }
 
-    private String showForm(Model model) {
+    @GetMapping("/vessels/{id}/edit")
+    public String editForm(@PathVariable Long id, Model model) {
+        model.addAttribute("form", vessels.getForm(id));
+        return showForm(model, id);
+    }
+
+    @PostMapping("/vessels/{id}/edit")
+    public String update(@PathVariable Long id,
+                         @Valid @ModelAttribute("form") VesselForm form,
+                         BindingResult errors,
+                         Model model,
+                         RedirectAttributes redirect) {
+        if (errors.hasErrors()) {
+            return showForm(model, id);
+        }
+        Vessel saved;
+        try {
+            saved = vessels.update(id, form);
+        } catch (DuplicateFieldException e) {
+            errors.rejectValue(e.getField(), "duplicate", e.getMessage());
+            return showForm(model, id);
+        }
+        redirect.addFlashAttribute("message", "Судно «" + saved.getName() + "» сохранено");
+        return "redirect:/vessels";
+    }
+
+    @PostMapping("/vessels/{id}/delete")
+    public String delete(@PathVariable Long id, RedirectAttributes redirect) {
+        vessels.delete(id);
+        redirect.addFlashAttribute("message", "Судно удалено");
+        return "redirect:/vessels";
+    }
+
+    private String showForm(Model model, Long vesselId) {
+        model.addAttribute("vesselId", vesselId);
         model.addAttribute("types", vessels.findAllTypes());
         model.addAttribute("statuses", VesselStatus.values());
         return "vessels/form";

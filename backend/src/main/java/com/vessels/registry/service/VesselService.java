@@ -28,19 +28,59 @@ public class VesselService {
         return types.findAllByOrderByNameAsc();
     }
 
+    public VesselForm getForm(Long id) {
+        return VesselForm.from(getVessel(id));
+    }
+
     @Transactional
     public Vessel create(VesselForm form) {
-        if (form.getImo() != null && vessels.existsByImo(form.getImo())) {
+        checkUnique(form, null);
+        Vessel vessel = new Vessel(form.getName(), findType(form.getTypeId()));
+        apply(form, vessel);
+        return vessels.save(vessel);
+    }
+
+    @Transactional
+    public Vessel update(Long id, VesselForm form) {
+        Vessel vessel = getVessel(id);
+        checkUnique(form, id);
+        apply(form, vessel);
+        return vessel;
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        vessels.delete(getVessel(id));
+    }
+
+    private Vessel getVessel(Long id) {
+        return vessels.findById(id)
+                .orElseThrow(() -> new NotFoundException("Судно с id " + id + " не найдено"));
+    }
+
+    private VesselType findType(Long typeId) {
+        return types.findById(typeId)
+                .orElseThrow(() -> new IllegalArgumentException("Нет типа судна с id " + typeId));
+    }
+
+    private void checkUnique(VesselForm form, Long id) {
+        String imo = form.getImo();
+        String mmsi = form.getMmsi();
+        boolean imoTaken = imo != null
+                && (id == null ? vessels.existsByImo(imo) : vessels.existsByImoAndIdNot(imo, id));
+        if (imoTaken) {
             throw new DuplicateFieldException("imo", "Судно с таким IMO уже есть");
         }
-        if (form.getMmsi() != null && vessels.existsByMmsi(form.getMmsi())) {
+        boolean mmsiTaken = mmsi != null
+                && (id == null ? vessels.existsByMmsi(mmsi) : vessels.existsByMmsiAndIdNot(mmsi, id));
+        if (mmsiTaken) {
             throw new DuplicateFieldException("mmsi", "Судно с таким MMSI уже есть");
         }
+    }
 
-        VesselType type = types.findById(form.getTypeId())
-                .orElseThrow(() -> new IllegalArgumentException("Нет типа судна с id " + form.getTypeId()));
-
-        Vessel vessel = new Vessel(form.getName().trim(), type);
+    private void apply(VesselForm form, Vessel vessel) {
+        vessel.setName(form.getName());
+        vessel.setType(findType(form.getTypeId()));
         vessel.setImo(form.getImo());
         vessel.setMmsi(form.getMmsi());
         vessel.setCallSign(form.getCallSign());
@@ -50,6 +90,5 @@ public class VesselService {
         vessel.setBeamM(form.getBeamM());
         vessel.setGrossTonnage(form.getGrossTonnage());
         vessel.setStatus(form.getStatus());
-        return vessels.save(vessel);
     }
 }

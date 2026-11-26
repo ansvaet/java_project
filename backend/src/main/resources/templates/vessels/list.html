@@ -17,7 +17,8 @@
 
     <div th:if="${vessels.empty}" class="alert alert-light border">Судов пока нет.</div>
 
-    <table th:unless="${vessels.empty}" class="table table-hover bg-white">
+    <div th:unless="${vessels.empty}" class="table-responsive">
+    <table class="table table-hover bg-white align-middle">
         <thead>
         <tr>
             <th>Название</th>
@@ -26,6 +27,7 @@
             <th>Флаг</th>
             <th>Год постройки</th>
             <th>Статус</th>
+            <th></th>
         </tr>
         </thead>
         <tbody>
@@ -36,9 +38,17 @@
             <td th:text="${v.flag} ?: '—'">RU</td>
             <td th:text="${v.buildYear} ?: '—'">2010</td>
             <td th:text="${v.status.displayName}">В эксплуатации</td>
+            <td class="text-end text-nowrap">
+                <a th:href="@{/vessels/{id}/edit(id=${v.id})}" class="btn btn-sm btn-outline-primary">Изменить</a>
+                <form th:action="@{/vessels/{id}/delete(id=${v.id})}" method="post" class="d-inline"
+                      onsubmit="return confirm('Удалить судно?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                </form>
+            </td>
         </tr>
         </tbody>
     </table>
+    </div>
 </main>
 </body>
 </html>

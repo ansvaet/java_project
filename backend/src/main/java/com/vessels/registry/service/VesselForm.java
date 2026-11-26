@@ -1,5 +1,6 @@
 package com.vessels.registry.service;
 
+import com.vessels.registry.domain.Vessel;
 import com.vessels.registry.domain.VesselStatus;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -50,6 +51,22 @@ public class VesselForm {
 
     @NotNull(message = "Выберите тип")
     private Long typeId;
+
+    public static VesselForm from(Vessel vessel) {
+        VesselForm form = new VesselForm();
+        form.name = vessel.getName();
+        form.imo = vessel.getImo();
+        form.mmsi = vessel.getMmsi();
+        form.callSign = vessel.getCallSign();
+        form.flag = vessel.getFlag();
+        form.buildYear = vessel.getBuildYear();
+        form.lengthM = vessel.getLengthM();
+        form.beamM = vessel.getBeamM();
+        form.grossTonnage = vessel.getGrossTonnage();
+        form.status = vessel.getStatus();
+        form.typeId = vessel.getType().getId();
+        return form;
+    }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
