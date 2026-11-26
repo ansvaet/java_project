@@ -39,6 +39,11 @@ public class VesselService {
         return types.findAllByOrderByNameAsc();
     }
 
+    public Vessel getDetails(Long id) {
+        return vessels.findWithDetailsById(id)
+                .orElseThrow(() -> new NotFoundException("Судно с id " + id + " не найдено"));
+    }
+
     public VesselForm getForm(Long id) {
         return VesselForm.from(getVessel(id));
     }
