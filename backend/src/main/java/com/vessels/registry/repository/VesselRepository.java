@@ -1,0 +1,12 @@
+package com.vessels.registry.repository;
+
+import com.vessels.registry.domain.Vessel;
+import java.util.List;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface VesselRepository extends JpaRepository<Vessel, Long> {
+
+    @EntityGraph(attributePaths = "type")
+    List<Vessel> findAllByOrderByNameAsc();
+}
