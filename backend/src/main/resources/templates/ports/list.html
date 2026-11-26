@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Порты')}"></head>
+<body class="bg-body-tertiary">
+<nav th:replace="~{fragments :: navbar('ports')}"></nav>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Порты</h1>
+        <a th:href="@{/ports/new}" class="btn btn-primary">Добавить порт</a>
+    </div>
+
+    <th:block th:replace="~{fragments :: alerts}"></th:block>
+
+    <div th:if="${ports.empty}" class="alert alert-light border">Портов пока нет.</div>
+
+    <div th:unless="${ports.empty}" class="table-responsive">
+    <table class="table table-hover bg-white align-middle">
+        <thead>
+        <tr>
+            <th>Название</th>
+            <th>Страна</th>
+            <th>UN/LOCODE</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${ports}">
+            <td th:text="${p.name}">Санкт-Петербург</td>
+            <td th:text="${p.country}">RU</td>
+            <td th:text="${p.unlocode} ?: '—'">RULED</td>
+            <td class="text-end text-nowrap">
+                <a th:href="@{/ports/{id}/edit(id=${p.id})}" class="btn btn-sm btn-outline-primary">Изменить</a>
+                <form th:action="@{/ports/{id}/delete(id=${p.id})}" method="post" class="d-inline"
+                      onsubmit="return confirm('Удалить порт?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${companyId == null} ? 'Новая компания' : 'Редактирование компании')}"></head>
+<body class="bg-body-tertiary">
+<nav th:replace="~{fragments :: navbar('companies')}"></nav>
+<main class="container py-4" style="max-width: 720px">
+    <h1 class="h3 mb-3" th:text="${companyId == null} ? 'Новая компания' : 'Редактирование компании'">Новая компания</h1>
+
+    <form th:action="${companyId == null} ? @{/companies/new} : @{/companies/{id}/edit(id=${companyId})}"
+          th:object="${form}" method="post" class="card card-body" novalidate>
+        <div class="mb-3">
+            <label for="name" class="form-label">Название *</label>
+            <input th:field="*{name}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{name}"></div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <label for="country" class="form-label">Страна</label>
+                <input th:field="*{country}" class="form-control" th:errorclass="is-invalid" placeholder="RU">
+                <div class="invalid-feedback" th:errors="*{country}"></div>
+            </div>
+            <div class="col-md-5">
+                <label for="email" class="form-label">Почта</label>
+                <input th:field="*{email}" type="email" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+            <div class="col-md-4">
+                <label for="phone" class="form-label">Телефон</label>
+                <input th:field="*{phone}" class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback" th:errors="*{phone}"></div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a th:href="@{/companies}" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

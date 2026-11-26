@@ -14,6 +14,10 @@ public interface VesselRepository extends JpaRepository<Vessel, Long> {
 
     boolean existsByMmsi(String mmsi);
 
+    boolean existsByOwnerId(Long ownerId);
+
+    boolean existsByHomePortId(Long portId);
+
     boolean existsByImoAndIdNot(String imo, Long id);
 
     boolean existsByMmsiAndIdNot(String mmsi, Long id);

@@ -66,6 +66,14 @@ public class Vessel {
     @JoinColumn(name = "type_id", nullable = false)
     private VesselType type;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id")
+    private Company owner;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "home_port_id")
+    private Port homePort;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
@@ -117,6 +125,12 @@ public class Vessel {
 
     public VesselType getType() { return type; }
     public void setType(VesselType type) { this.type = type; }
+
+    public Company getOwner() { return owner; }
+    public void setOwner(Company owner) { this.owner = owner; }
+
+    public Port getHomePort() { return homePort; }
+    public void setHomePort(Port homePort) { this.homePort = homePort; }
 
     public OffsetDateTime getCreatedAt() { return createdAt; }
     public OffsetDateTime getUpdatedAt() { return updatedAt; }
