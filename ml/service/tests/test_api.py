@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from service.main import ML_DIR, MAX_BYTES, app
 
@@ -60,6 +60,35 @@ def test_too_large_file_is_rejected(client):
 
 def test_missing_file_is_rejected(client):
     assert client.post("/predict").status_code == 422
+
+
+def text_image(text: str) -> bytes:
+    image = Image.new("RGB", (900, 240), "white")
+    draw = ImageDraw.Draw(image)
+    draw.text((40, 70), text, fill="black", font=ImageFont.load_default(size=80))
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", quality=95)
+    return buffer.getvalue()
+
+
+def test_imo_found_on_painted_hull_text(client):
+    response = client.post("/imo", files={"file": ("hull.jpg", text_image("IMO 9074729"), "image/jpeg")})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["imo"] == "9074729"
+    assert body["candidates"][0]["with_prefix"] is True
+
+
+def test_wrong_check_digit_gives_no_imo(client):
+    response = client.post("/imo", files={"file": ("hull.jpg", text_image("IMO 9074728"), "image/jpeg")})
+    assert response.status_code == 200
+    assert response.json()["imo"] is None
+    assert response.json()["lines"]
+
+
+def test_imo_rejects_non_image(client):
+    response = client.post("/imo", files={"file": ("notes.txt", b"hello", "text/plain")})
+    assert response.status_code == 415
 
 
 @pytest.mark.skipif(not TEST_DIR.exists(), reason="нет data/ships, запустите prepare_data.py")

@@ -2,12 +2,16 @@ package com.vessels.registry.web;
 
 import com.vessels.registry.domain.Vessel;
 import com.vessels.registry.domain.VesselStatus;
+import com.vessels.registry.domain.VesselType;
 import com.vessels.registry.service.CompanyService;
 import com.vessels.registry.service.PortService;
 import com.vessels.registry.service.RuleViolationException;
 import com.vessels.registry.service.VesselForm;
+import com.vessels.registry.service.VesselPhotoService;
 import com.vessels.registry.service.VesselService;
 import jakarta.validation.Valid;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -23,11 +27,14 @@ public class VesselController {
     private final VesselService vessels;
     private final CompanyService companies;
     private final PortService ports;
+    private final VesselPhotoService photos;
 
-    public VesselController(VesselService vessels, CompanyService companies, PortService ports) {
+    public VesselController(VesselService vessels, CompanyService companies, PortService ports,
+                            VesselPhotoService photos) {
         this.vessels = vessels;
         this.companies = companies;
         this.ports = ports;
+        this.photos = photos;
     }
 
     @GetMapping("/")
@@ -39,6 +46,16 @@ public class VesselController {
     public String list(Model model) {
         model.addAttribute("vessels", vessels.findAll());
         return "vessels/list";
+    }
+
+    @GetMapping("/vessels/{id}")
+    public String details(@PathVariable Long id, Model model) {
+        Map<String, String> typeNames = vessels.findAllTypes().stream()
+                .collect(Collectors.toMap(VesselType::getCode, VesselType::getName));
+        model.addAttribute("vessel", vessels.getDetails(id));
+        model.addAttribute("photos", photos.findByVessel(id));
+        model.addAttribute("typeNames", typeNames);
+        return "vessels/view";
     }
 
     @GetMapping("/vessels/new")

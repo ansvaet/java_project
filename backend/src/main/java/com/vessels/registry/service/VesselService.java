@@ -6,7 +6,9 @@ import com.vessels.registry.domain.VesselType;
 import com.vessels.registry.domain.Company;
 import com.vessels.registry.domain.Port;
 import com.vessels.registry.repository.CompanyRepository;
+import com.vessels.registry.domain.VesselPhoto;
 import com.vessels.registry.repository.PortRepository;
+import com.vessels.registry.repository.VesselPhotoRepository;
 import com.vessels.registry.repository.VesselRepository;
 import com.vessels.registry.repository.VesselTypeRepository;
 import java.time.Year;
@@ -22,13 +24,18 @@ public class VesselService {
     private final VesselTypeRepository types;
     private final CompanyRepository companies;
     private final PortRepository ports;
+    private final VesselPhotoRepository photos;
+    private final PhotoStorage storage;
 
     public VesselService(VesselRepository vessels, VesselTypeRepository types,
-                         CompanyRepository companies, PortRepository ports) {
+                         CompanyRepository companies, PortRepository ports,
+                         VesselPhotoRepository photos, PhotoStorage storage) {
         this.vessels = vessels;
         this.types = types;
         this.companies = companies;
         this.ports = ports;
+        this.photos = photos;
+        this.storage = storage;
     }
 
     public List<Vessel> findAll() {
@@ -71,7 +78,12 @@ public class VesselService {
 
     @Transactional
     public void delete(Long id) {
-        vessels.delete(getVessel(id));
+        Vessel vessel = getVessel(id);
+        List<String> files = photos.findAllByVesselIdOrderByUploadedAtDesc(id).stream()
+                .map(VesselPhoto::getFilePath)
+                .toList();
+        vessels.delete(vessel);
+        storage.deleteAfterCommit(files);
     }
 
     private Vessel getVessel(Long id) {

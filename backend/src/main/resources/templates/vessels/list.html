@@ -30,7 +30,7 @@
         </thead>
         <tbody>
         <tr th:each="v : ${vessels}">
-            <td th:text="${v.name}">Название</td>
+            <td><a th:href="@{/vessels/{id}(id=${v.id})}" th:text="${v.name}">Название</a></td>
             <td th:text="${v.imo} ?: '—'">9074729</td>
             <td th:text="${v.type.name}">Танкер</td>
             <td th:text="${v.flag} ?: '—'">RU</td>
