@@ -71,6 +71,19 @@
                     <div th:if="${p.predictedTypeCode == null}" class="small text-secondary">
                         Тип не определён: ML-сервис был недоступен
                     </div>
+                    <div th:if="${p.detectedImo != null}" class="small mt-2">
+                        <span class="text-secondary">IMO на фото:</span>
+                        <strong th:text="${p.detectedImo}">9074729</strong>
+                        <div th:if="${p.detectedImo == vessel.imo}" class="text-success">совпадает с реестром</div>
+                        <div th:if="${vessel.imo != null and p.detectedImo != vessel.imo}" class="text-danger">
+                            в реестре другой номер: <span th:text="${vessel.imo}">9176187</span>
+                        </div>
+                        <div th:if="${imoOwners[p.detectedImo] != null and imoOwners[p.detectedImo].id != vessel.id}">
+                            это номер судна
+                            <a th:href="@{/vessels/{id}(id=${imoOwners[p.detectedImo].id})}"
+                               th:text="${imoOwners[p.detectedImo].name}">Нева</a>
+                        </div>
+                    </div>
                     <div class="small text-secondary mt-1"
                          th:text="${#temporals.format(p.uploadedAt, 'dd.MM.yyyy HH:mm')}">27.11.2026 12:00</div>
                 </div>
@@ -79,6 +92,11 @@
                           th:action="@{/vessels/{id}/photos/{pid}/apply-type(id=${vessel.id}, pid=${p.id})}"
                           method="post">
                         <button type="submit" class="btn btn-sm btn-success">Применить тип</button>
+                    </form>
+                    <form th:if="${p.detectedImo != null and vessel.imo == null and imoOwners[p.detectedImo] == null}"
+                          th:action="@{/vessels/{id}/photos/{pid}/apply-imo(id=${vessel.id}, pid=${p.id})}"
+                          method="post">
+                        <button type="submit" class="btn btn-sm btn-success">Записать IMO</button>
                     </form>
                     <form th:action="@{/vessels/{id}/photos/{pid}/delete(id=${vessel.id}, pid=${p.id})}"
                           method="post" onsubmit="return confirm('Удалить фото?')">

@@ -35,6 +35,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/*/new", "/*/*/edit").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/identify").authenticated()
                         .requestMatchers(HttpMethod.POST, "/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form

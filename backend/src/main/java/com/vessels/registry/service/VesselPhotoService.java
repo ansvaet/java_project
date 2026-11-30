@@ -7,8 +7,6 @@ import com.vessels.registry.ml.MlClient;
 import com.vessels.registry.repository.VesselPhotoRepository;
 import com.vessels.registry.repository.VesselRepository;
 import com.vessels.registry.repository.VesselTypeRepository;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -44,25 +42,14 @@ public class VesselPhotoService {
     public VesselPhoto upload(Long vesselId, MultipartFile file) {
         Vessel vessel = vessels.findById(vesselId)
                 .orElseThrow(() -> new NotFoundException("Судно с id " + vesselId + " не найдено"));
-        if (file == null || file.isEmpty()) {
-            throw new RuleViolationException("file", "Выберите файл");
-        }
-        String contentType = file.getContentType();
-        if (!PhotoStorage.isSupported(contentType)) {
-            throw new RuleViolationException("file", "Поддерживаются только JPEG, PNG и WebP");
-        }
+        UploadedImage image = UploadedImage.from(file);
 
-        byte[] data;
-        try {
-            data = file.getBytes();
-        } catch (IOException e) {
-            throw new UncheckedIOException("Не удалось прочитать файл", e);
-        }
-
-        String name = storage.save(data, contentType);
-        VesselPhoto photo = new VesselPhoto(vessel, name, shorten(file.getOriginalFilename()), contentType);
-        ml.predict(data, name, contentType)
+        String name = storage.save(image.data(), image.contentType());
+        VesselPhoto photo = new VesselPhoto(vessel, name, image.originalName(), image.contentType());
+        ml.predict(image.data(), name, image.contentType())
                 .ifPresent(p -> photo.setPrediction(p.code(), p.confidence()));
+        ml.recognizeImo(image.data(), name, image.contentType())
+                .ifPresent(r -> photo.setDetectedImo(r.imo()));
         try {
             return photos.save(photo);
         } catch (RuntimeException e) {
@@ -102,15 +89,22 @@ public class VesselPhotoService {
         return types.findByCode(code).map(VesselType::getName).orElse(code);
     }
 
+    @Transactional
+    public String applyDetectedImo(Long vesselId, Long photoId) {
+        VesselPhoto photo = getPhoto(vesselId, photoId);
+        String imo = photo.getDetectedImo();
+        if (imo == null) {
+            throw new RuleViolationException(null, "На этом фото номер IMO не найден");
+        }
+        if (vessels.existsByImoAndIdNot(imo, vesselId)) {
+            throw new RuleViolationException(null, "IMO " + imo + " уже записан у другого судна");
+        }
+        photo.getVessel().setImo(imo);
+        return imo;
+    }
+
     private VesselPhoto getPhoto(Long vesselId, Long photoId) {
         return photos.findByIdAndVesselId(photoId, vesselId)
                 .orElseThrow(() -> new NotFoundException("Фото не найдено"));
-    }
-
-    private static String shorten(String name) {
-        if (name == null) {
-            return null;
-        }
-        return name.length() <= 255 ? name : name.substring(name.length() - 255);
     }
 }

@@ -72,6 +72,26 @@ class VesselPhotoServiceTest {
     }
 
     @Test
+    void detectedImoIsSavedWithPhoto() {
+        when(ml.recognizeImo(any(), anyString(), anyString())).thenReturn(Optional.of(
+                new MlClient.ImoResult("9074729", List.of())));
+
+        assertEquals("9074729", service.upload(1L, jpeg).getDetectedImo());
+    }
+
+    @Test
+    void imoOfAnotherVesselIsNotApplied() {
+        Vessel vessel = new Vessel("Нева", null);
+        VesselPhoto photo = new VesselPhoto(vessel, "a.jpg", "a.jpg", "image/jpeg");
+        photo.setDetectedImo("9074729");
+        when(photos.findByIdAndVesselId(5L, 1L)).thenReturn(Optional.of(photo));
+        when(vessels.existsByImoAndIdNot("9074729", 1L)).thenReturn(true);
+
+        assertThrows(RuleViolationException.class, () -> service.applyDetectedImo(1L, 5L));
+        assertNull(vessel.getImo());
+    }
+
+    @Test
     void photoIsSavedWhenMlServiceIsDown() {
         when(ml.predict(any(), anyString(), anyString())).thenReturn(Optional.empty());
 

@@ -10,8 +10,13 @@ import com.vessels.registry.service.VesselForm;
 import com.vessels.registry.service.VesselPhotoService;
 import com.vessels.registry.service.VesselService;
 import jakarta.validation.Valid;
+import com.vessels.registry.domain.VesselPhoto;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -52,15 +57,29 @@ public class VesselController {
     public String details(@PathVariable Long id, Model model) {
         Map<String, String> typeNames = vessels.findAllTypes().stream()
                 .collect(Collectors.toMap(VesselType::getCode, VesselType::getName));
+        List<VesselPhoto> photoList = photos.findByVessel(id);
+        Set<String> detectedImos = photoList.stream()
+                .map(VesselPhoto::getDetectedImo)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
         model.addAttribute("vessel", vessels.getDetails(id));
-        model.addAttribute("photos", photos.findByVessel(id));
+        model.addAttribute("photos", photoList);
         model.addAttribute("typeNames", typeNames);
+        model.addAttribute("imoOwners", vessels.findByImos(detectedImos));
         return "vessels/view";
     }
 
     @GetMapping("/vessels/new")
-    public String newForm(Model model) {
-        model.addAttribute("form", new VesselForm());
+    public String newForm(@RequestParam(required = false) String imo,
+                          @RequestParam(required = false) String typeCode,
+                          Model model) {
+        VesselForm form = new VesselForm();
+        form.setImo(imo);
+        vessels.findAllTypes().stream()
+                .filter(t -> t.getCode().equals(typeCode))
+                .findFirst()
+                .ifPresent(t -> form.setTypeId(t.getId()));
+        model.addAttribute("form", form);
         return showForm(model, null);
     }
 

@@ -41,6 +41,35 @@ class MlClientTest {
     }
 
     @Test
+    void parsesImoResultAndIgnoresExtraFields() {
+        RestClient.Builder builder = RestClient.builder().baseUrl("http://ml");
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo("http://ml/imo"))
+                .andRespond(withSuccess("""
+                        {"imo": "9074729",
+                         "candidates": [{"imo": "9074729", "confidence": 0.91, "with_prefix": true, "source": "IMO 9074729"}],
+                         "lines": [{"text": "IMO 9074729", "confidence": 0.91}]}
+                        """, MediaType.APPLICATION_JSON));
+
+        MlClient.ImoResult result = new MlClient(builder).recognizeImo(IMAGE, "a.jpg", "image/jpeg").orElseThrow();
+
+        assertEquals("9074729", result.imo());
+        assertTrue(result.candidates().getFirst().withPrefix());
+    }
+
+    @Test
+    void noImoOnPhotoIsNotAnError() {
+        RestClient.Builder builder = RestClient.builder().baseUrl("http://ml");
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo("http://ml/imo"))
+                .andRespond(withSuccess("{\"imo\": null, \"candidates\": [], \"lines\": []}", MediaType.APPLICATION_JSON));
+
+        MlClient.ImoResult result = new MlClient(builder).recognizeImo(IMAGE, "a.jpg", "image/jpeg").orElseThrow();
+
+        assertEquals(null, result.imo());
+    }
+
+    @Test
     void serverErrorGivesEmptyResult() {
         RestClient.Builder builder = RestClient.builder().baseUrl("http://ml");
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();

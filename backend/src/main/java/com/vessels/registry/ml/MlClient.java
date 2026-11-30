@@ -1,5 +1,6 @@
 package com.vessels.registry.ml;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
@@ -41,22 +42,37 @@ public class MlClient {
     public record Prediction(String code, BigDecimal confidence, List<ClassScore> top) {
     }
 
+    public record ImoCandidate(String imo, BigDecimal confidence,
+                               @JsonProperty("with_prefix") boolean withPrefix, String source) {
+    }
+
+    public record ImoResult(String imo, List<ImoCandidate> candidates) {
+    }
+
     public Optional<Prediction> predict(byte[] image, String filename, String contentType) {
+        return send("/predict", image, filename, contentType, Prediction.class);
+    }
+
+    public Optional<ImoResult> recognizeImo(byte[] image, String filename, String contentType) {
+        return send("/imo", image, filename, contentType, ImoResult.class);
+    }
+
+    private <T> Optional<T> send(String path, byte[] image, String filename, String contentType, Class<T> type) {
         HttpHeaders partHeaders = new HttpHeaders();
         partHeaders.setContentType(MediaType.parseMediaType(contentType));
         partHeaders.setContentDisposition(ContentDisposition.formData().name("file").filename(filename).build());
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add("file", new HttpEntity<>(image, partHeaders));
         try {
-            Prediction prediction = rest.post()
-                    .uri("/predict")
+            T result = rest.post()
+                    .uri(path)
                     .contentType(MediaType.MULTIPART_FORM_DATA)
                     .body(body)
                     .retrieve()
-                    .body(Prediction.class);
-            return Optional.ofNullable(prediction);
+                    .body(type);
+            return Optional.ofNullable(result);
         } catch (RestClientException e) {
-            log.warn("ML-сервис не ответил: {}", e.getMessage());
+            log.warn("ML-сервис не ответил на {}: {}", path, e.getMessage());
             return Optional.empty();
         }
     }

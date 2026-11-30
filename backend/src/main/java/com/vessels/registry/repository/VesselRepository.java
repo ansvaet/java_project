@@ -1,6 +1,7 @@
 package com.vessels.registry.repository;
 
 import com.vessels.registry.domain.Vessel;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -13,6 +14,8 @@ public interface VesselRepository extends JpaRepository<Vessel, Long> {
 
     @EntityGraph(attributePaths = {"type", "owner", "homePort"})
     Optional<Vessel> findWithDetailsById(Long id);
+
+    List<Vessel> findAllByImoIn(Collection<String> imos);
 
     boolean existsByImo(String imo);
 

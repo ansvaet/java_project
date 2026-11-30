@@ -12,7 +12,12 @@ import com.vessels.registry.repository.VesselPhotoRepository;
 import com.vessels.registry.repository.VesselRepository;
 import com.vessels.registry.repository.VesselTypeRepository;
 import java.time.Year;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,6 +54,18 @@ public class VesselService {
     public Vessel getDetails(Long id) {
         return vessels.findWithDetailsById(id)
                 .orElseThrow(() -> new NotFoundException("Судно с id " + id + " не найдено"));
+    }
+
+    public Map<String, Vessel> findByImos(Collection<String> imos) {
+        if (imos.isEmpty()) {
+            return Map.of();
+        }
+        return vessels.findAllByImoIn(imos).stream()
+                .collect(Collectors.toMap(Vessel::getImo, Function.identity()));
+    }
+
+    public Optional<Vessel> findByImo(String imo) {
+        return findByImos(List.of(imo)).values().stream().findFirst();
     }
 
     public VesselForm getForm(Long id) {

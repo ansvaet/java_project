@@ -37,15 +37,19 @@ public class VesselPhotoController {
                          RedirectAttributes redirect) {
         try {
             VesselPhoto photo = photos.upload(vesselId, file);
+            String message;
             if (photo.getPredictedTypeCode() == null) {
-                redirect.addFlashAttribute("message", "Фото загружено. ML-сервис недоступен, тип не определён");
+                message = "Фото загружено. ML-сервис недоступен, тип не определён";
             } else {
                 String percent = photo.getPredictedConfidence().movePointRight(2)
                         .setScale(0, RoundingMode.HALF_UP).toPlainString();
-                redirect.addFlashAttribute("message",
-                        "Фото загружено. Модель считает: " + photos.typeName(photo.getPredictedTypeCode())
-                                + " (" + percent + "%)");
+                message = "Фото загружено. Модель считает: " + photos.typeName(photo.getPredictedTypeCode())
+                        + " (" + percent + "%)";
             }
+            if (photo.getDetectedImo() != null) {
+                message += ". На фото найден IMO " + photo.getDetectedImo();
+            }
+            redirect.addFlashAttribute("message", message);
         } catch (RuleViolationException e) {
             redirect.addFlashAttribute("error", e.getMessage());
         }
@@ -66,6 +70,17 @@ public class VesselPhotoController {
         try {
             VesselType type = photos.applyPredictedType(vesselId, photoId);
             redirect.addFlashAttribute("message", "Тип судна изменён на «" + type.getName() + "»");
+        } catch (RuleViolationException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/vessels/" + vesselId;
+    }
+
+    @PostMapping("/{photoId}/apply-imo")
+    public String applyImo(@PathVariable Long vesselId, @PathVariable Long photoId, RedirectAttributes redirect) {
+        try {
+            String imo = photos.applyDetectedImo(vesselId, photoId);
+            redirect.addFlashAttribute("message", "Номер IMO " + imo + " записан в реестр");
         } catch (RuleViolationException e) {
             redirect.addFlashAttribute("error", e.getMessage());
         }

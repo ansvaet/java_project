@@ -12,6 +12,8 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "vessel_photos")
@@ -44,6 +46,10 @@ public class VesselPhoto {
     @Column(name = "predicted_confidence", precision = 5, scale = 4)
     private BigDecimal predictedConfidence;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(name = "detected_imo", length = 7)
+    private String detectedImo;
+
     protected VesselPhoto() {
     }
 
@@ -59,7 +65,12 @@ public class VesselPhoto {
         this.predictedConfidence = confidence;
     }
 
+    public void setDetectedImo(String detectedImo) {
+        this.detectedImo = detectedImo;
+    }
+
     public Long getId() { return id; }
+    public String getDetectedImo() { return detectedImo; }
     public Vessel getVessel() { return vessel; }
     public String getFilePath() { return filePath; }
     public String getOriginalName() { return originalName; }
