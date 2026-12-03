@@ -53,6 +53,10 @@ public class PortService {
         ports.delete(port);
     }
 
+    public Port get(Long id) {
+        return getPort(id);
+    }
+
     private Port getPort(Long id) {
         return ports.findById(id)
                 .orElseThrow(() -> new NotFoundException("Порт с id " + id + " не найден"));

@@ -19,6 +19,7 @@ public record VesselResponse(
         BigDecimal beamM,
         Integer grossTonnage,
         VesselStatus status,
+        String statusName,
         TypeRef type,
         Ref owner,
         Ref homePort,
@@ -34,7 +35,7 @@ public record VesselResponse(
     public static VesselResponse from(Vessel v) {
         return new VesselResponse(
                 v.getId(), v.getName(), v.getImo(), v.getMmsi(), v.getCallSign(), v.getFlag(),
-                v.getBuildYear(), v.getLengthM(), v.getBeamM(), v.getGrossTonnage(), v.getStatus(),
+                v.getBuildYear(), v.getLengthM(), v.getBeamM(), v.getGrossTonnage(), v.getStatus(), v.getStatus().getDisplayName(),
                 new TypeRef(v.getType().getId(), v.getType().getCode(), v.getType().getName()),
                 ref(v.getOwner()),
                 ref(v.getHomePort()),

@@ -110,7 +110,7 @@ public class VesselService {
 
     private VesselType findType(Long typeId) {
         return types.findById(typeId)
-                .orElseThrow(() -> new IllegalArgumentException("Нет типа судна с id " + typeId));
+                .orElseThrow(() -> new RuleViolationException("typeId", "Тип судна не найден, обновите страницу"));
     }
 
     private void checkRules(VesselForm form) {

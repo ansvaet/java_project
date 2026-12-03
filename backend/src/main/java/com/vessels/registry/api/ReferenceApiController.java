@@ -1,36 +1,30 @@
 package com.vessels.registry.api;
 
 import com.vessels.registry.domain.Imo;
-import com.vessels.registry.service.CompanyService;
-import com.vessels.registry.service.PortService;
+import com.vessels.registry.domain.VesselStatus;
 import com.vessels.registry.service.VesselService;
+import java.util.Arrays;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Read-only reference data for the vessel form. */
 @RestController
 @RequestMapping("/api")
 public class ReferenceApiController {
 
     private final VesselService vessels;
-    private final CompanyService companies;
-    private final PortService ports;
 
-    public ReferenceApiController(VesselService vessels, CompanyService companies, PortService ports) {
+    public ReferenceApiController(VesselService vessels) {
         this.vessels = vessels;
-        this.companies = companies;
-        this.ports = ports;
     }
 
     public record TypeResponse(Long id, String code, String name) {
     }
 
-    public record CompanyResponse(Long id, String name, String country, String email, String phone) {
-    }
-
-    public record PortResponse(Long id, String name, String country, String unlocode) {
+    public record StatusResponse(VesselStatus code, String name) {
     }
 
     public record ImoCheckResponse(String imo, boolean valid) {
@@ -43,17 +37,10 @@ public class ReferenceApiController {
                 .toList();
     }
 
-    @GetMapping("/companies")
-    public List<CompanyResponse> companies() {
-        return companies.findAll().stream()
-                .map(c -> new CompanyResponse(c.getId(), c.getName(), c.getCountry(), c.getEmail(), c.getPhone()))
-                .toList();
-    }
-
-    @GetMapping("/ports")
-    public List<PortResponse> ports() {
-        return ports.findAll().stream()
-                .map(p -> new PortResponse(p.getId(), p.getName(), p.getCountry(), p.getUnlocode()))
+    @GetMapping("/statuses")
+    public List<StatusResponse> statuses() {
+        return Arrays.stream(VesselStatus.values())
+                .map(s -> new StatusResponse(s, s.getDisplayName()))
                 .toList();
     }
 

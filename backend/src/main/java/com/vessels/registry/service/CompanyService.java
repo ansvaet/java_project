@@ -51,6 +51,10 @@ public class CompanyService {
         companies.delete(company);
     }
 
+    public Company get(Long id) {
+        return getCompany(id);
+    }
+
     private Company getCompany(Long id) {
         return companies.findById(id)
                 .orElseThrow(() -> new NotFoundException("Компания с id " + id + " не найдена"));
