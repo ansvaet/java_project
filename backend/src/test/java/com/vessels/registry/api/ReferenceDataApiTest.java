@@ -103,6 +103,13 @@ class ReferenceDataApiTest {
         mvc.perform(get("/api/types")).andExpect(jsonPath("$.length()").value(6));
     }
 
+    @Test
+    void unknownApiPathIs404Json() throws Exception {
+        mvc.perform(get("/api/nothing-here"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
     private static Port newPort(String name, String country, String unlocode) {
         Port port = new Port(name, country);
         port.setUnlocode(unlocode);

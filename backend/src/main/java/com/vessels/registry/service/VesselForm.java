@@ -1,6 +1,5 @@
 package com.vessels.registry.service;
 
-import com.vessels.registry.domain.Vessel;
 import com.vessels.registry.domain.VesselStatus;
 import com.vessels.registry.validation.ValidImo;
 import jakarta.validation.constraints.DecimalMin;
@@ -57,24 +56,6 @@ public class VesselForm {
     private Long ownerId;
 
     private Long homePortId;
-
-    public static VesselForm from(Vessel vessel) {
-        VesselForm form = new VesselForm();
-        form.name = vessel.getName();
-        form.imo = vessel.getImo();
-        form.mmsi = vessel.getMmsi();
-        form.callSign = vessel.getCallSign();
-        form.flag = vessel.getFlag();
-        form.buildYear = vessel.getBuildYear();
-        form.lengthM = vessel.getLengthM();
-        form.beamM = vessel.getBeamM();
-        form.grossTonnage = vessel.getGrossTonnage();
-        form.status = vessel.getStatus();
-        form.typeId = vessel.getType().getId();
-        form.ownerId = vessel.getOwner() == null ? null : vessel.getOwner().getId();
-        form.homePortId = vessel.getHomePort() == null ? null : vessel.getHomePort().getId();
-        return form;
-    }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

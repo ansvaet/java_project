@@ -1,6 +1,5 @@
 package com.vessels.registry.service;
 
-import com.vessels.registry.domain.Company;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -21,15 +20,6 @@ public class CompanyForm {
 
     @Pattern(regexp = "[+0-9 ()-]{5,30}", message = "Только цифры, пробелы, + ( ) -, от 5 до 30 символов")
     private String phone;
-
-    public static CompanyForm from(Company company) {
-        CompanyForm form = new CompanyForm();
-        form.name = company.getName();
-        form.country = company.getCountry();
-        form.email = company.getEmail();
-        form.phone = company.getPhone();
-        return form;
-    }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

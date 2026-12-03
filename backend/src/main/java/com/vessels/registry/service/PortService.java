@@ -23,10 +23,6 @@ public class PortService {
         return ports.findAllByOrderByNameAsc();
     }
 
-    public PortForm getForm(Long id) {
-        return PortForm.from(getPort(id));
-    }
-
     @Transactional
     public Port create(PortForm form) {
         checkRules(form, null);

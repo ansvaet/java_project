@@ -23,10 +23,6 @@ public class CompanyService {
         return companies.findAllByOrderByNameAsc();
     }
 
-    public CompanyForm getForm(Long id) {
-        return CompanyForm.from(getCompany(id));
-    }
-
     @Transactional
     public Company create(CompanyForm form) {
         Company company = new Company(form.getName());

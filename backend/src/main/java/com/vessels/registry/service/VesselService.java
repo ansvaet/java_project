@@ -68,10 +68,6 @@ public class VesselService {
         return findByImos(List.of(imo)).values().stream().findFirst();
     }
 
-    public VesselForm getForm(Long id) {
-        return VesselForm.from(getVessel(id));
-    }
-
     @Transactional
     public Vessel create(VesselForm form) {
         checkRules(form);

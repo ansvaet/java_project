@@ -1,6 +1,5 @@
 package com.vessels.registry.service;
 
-import com.vessels.registry.domain.Port;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -17,14 +16,6 @@ public class PortForm {
 
     @Pattern(regexp = "[A-Za-z]{2}[A-Za-z0-9]{3}", message = "UN/LOCODE — 5 символов, например RULED")
     private String unlocode;
-
-    public static PortForm from(Port port) {
-        PortForm form = new PortForm();
-        form.name = port.getName();
-        form.country = port.getCountry();
-        form.unlocode = port.getUnlocode();
-        return form;
-    }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
